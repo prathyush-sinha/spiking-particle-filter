@@ -102,22 +102,6 @@ The filters assume a range error of 15 cm, to cover map and model errors.
 - **2D ground robot.** A unicycle robot drives between random goals. A planner finds a path through the doors. The state is (x, y, heading). The filter gets wheel odometry (speed, yaw rate) with noise and a gyro bias. This is the B u(t) input term of the paper.
 - **3D drone.** The drone flies between random goals at 1 to 2 m/s, through doors and over or under obstacles, with wind gusts. The state is (position, velocity). The filter has no control input. It uses a random-acceleration motion model.
 
-## What was wrong in the paper, and what I changed
-
-| # | Paper | Problem | Change |
-|---|---|---|---|
-| 1 | Eq. 1: x(t) = A x(t) + B u(t). Eq. 2: y = C x + D u. | x(t) is on both sides. There is no noise term. The model is linear, but the title says non-linear. | x(t+1) = f(x(t), u(t)) + w(t), z(t) = h(x(t)) + v(t). The range model h (ray casting in the map) is strongly non-linear. |
-| 2 | The state space is a grid of n possible states, phase-encoded. | A grid needs n^d neurons. This does not scale to 2D or 3D. | Each particle is a small group of neurons. Their membrane potentials hold continuous state values. |
-| 3 | Algorithm 1, line 5 draws from the prior p(x0). | Each step must draw from the motion model p(x_t \| x_t-1, u_t), not the prior. | The predict phase applies the motion model to the membranes. The paper's "randomized leak" becomes the velocity leak of the motion model. |
-| 4 | STDP updates the weights with an additive rule (Algorithm 1, line 10). | Bayes needs w_new = w_old x likelihood (a product). An additive rule only nudges the weights. | **Latency coding + multiplicative STDP.** Each particle neuron fires one spike. Its latency is t_i = tau x (cost of particle i). Good particles fire early. The weight is multiplied by exp(-t_i / tau) = likelihood. Lateral inhibition normalizes the weights. |
-| 5 | "Eliminating the need for re-sampling". | Without resampling, the weights collapse onto one particle in a few steps. | **Spiking resampling, only when needed.** If the weights have collapsed, one integrate-and-fire neuron reads the weights in order and fires once per 1/N of weight. Each spike copies a particle. This is exactly systematic resampling. The copies get small noise (roughening). |
-| 6 | No outlier handling. | One bad reading can kill all good particles. | Each beam's error drive is clipped at 3 sigma. |
-| 7 | No recovery. | With clipping, a lost filter becomes blind. | **Surprise neuron.** If even the first particle spike is late, no particle explains the scan. Then 10 % of the weakest particles are re-seeded anywhere in the map. |
-| 8 | (new with the maps) | In a large map, the first scan often makes one wrong particle the winner. All other particles are then removed, and the filter locks onto the wrong room. | **Adaptive STDP window (annealing).** If the first spike is late, the STDP time constant gets wider: w = w x exp(-beta t / tau), with beta = 0.5 x (number of beams) / (cost of the best particle), at most 1. So the update is soft while the filter is still searching. When a particle fits well, beta = 1 and the update is exact Bayes again. |
-| 9 | (new with the maps) | A particle inside a wall is impossible. | The map inhibits particle neurons that are inside a wall. They never fire, so their weight becomes 0. |
-
-The spiking parts also have hardware limits in the simulation:
-spike times are rounded to a time step dt_q, spike times have random jitter, and weights are float32.
 
 ## 1. Localisation of a fixed target
 
