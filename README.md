@@ -22,7 +22,7 @@ It runs in plain Python, in [Brian2](https://briansimulator.org/) and in Intel's
 This folder has a spiking particle filter (SPF) for realistic 2D and 3D localisation and tracking.
 It starts from the project paper ("Neural Localization In Non-Linear Stochastic Environment").
 The paper tests only a 1D case with beacons. This version uses random 2D and 3D maps with rooms, walls, doors and obstacles.
-It also fixes the parts of the paper method that do not work.
+
 
 There are two kinds of simulation:
 
