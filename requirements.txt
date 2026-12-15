@@ -1,0 +1,5 @@
+numpy>=1.24,<2.0
+scipy
+matplotlib
+brian2
+lava-nc  # needs Python 3.10

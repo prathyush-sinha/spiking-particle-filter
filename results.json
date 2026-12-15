@@ -1,0 +1,695 @@
+{
+ "runs": 30,
+ "main": {
+  "robot2d": {
+   "SPF as in paper": {
+    "rmse_median": null,
+    "rmse_mean_success": null,
+    "fail_rate": 1.0,
+    "conv_median_s": null,
+    "resample_frac": 0.0,
+    "wall_ms": 9.426069879833273,
+    "spikes_per_step": 453.93733333333336
+   },
+   "SPF, no resampling": {
+    "rmse_median": null,
+    "rmse_mean_success": null,
+    "fail_rate": 1.0,
+    "conv_median_s": null,
+    "resample_frac": 0.0,
+    "wall_ms": 9.333842061944349,
+    "spikes_per_step": 453.93733333333336
+   },
+   "SPF, no recovery": {
+    "rmse_median": 0.023129186498095082,
+    "rmse_mean_success": 0.024856085083622866,
+    "fail_rate": 0.5666666666666667,
+    "conv_median_s": 0.30000000000000004,
+    "resample_frac": 0.6731666666666668,
+    "wall_ms": 10.952451152499862,
+    "spikes_per_step": 1476.8375
+   },
+   "SPF proposed": {
+    "rmse_median": 0.022885382731878692,
+    "rmse_mean_success": 0.023265948463589106,
+    "fail_rate": 0.13333333333333333,
+    "conv_median_s": 4.35,
+    "resample_frac": 0.8657222222222221,
+    "wall_ms": 12.585779428222345,
+    "spikes_per_step": 1867.9920555555555
+   },
+   "Standard PF (Gaussian)": {
+    "rmse_median": 0.06939626428797535,
+    "rmse_mean_success": 0.07031553707864172,
+    "fail_rate": 0.8,
+    "conv_median_s": 0.2,
+    "resample_frac": 1.0,
+    "wall_ms": 10.660844870944402,
+    "spikes_per_step": 0.0
+   },
+   "Standard PF (robust)": {
+    "rmse_median": 0.024496477667560926,
+    "rmse_mean_success": 0.027659156378841598,
+    "fail_rate": 0.8666666666666667,
+    "conv_median_s": 0.1,
+    "resample_frac": 1.0,
+    "wall_ms": 9.471798187111089,
+    "spikes_per_step": 0.0
+   },
+   "Tuned PF": {
+    "rmse_median": 0.023203451086382873,
+    "rmse_mean_success": 0.02378868194398841,
+    "fail_rate": 0.2,
+    "conv_median_s": 5.0,
+    "resample_frac": 0.8459444444444446,
+    "wall_ms": 12.615687081388995,
+    "spikes_per_step": 0.0
+   }
+  },
+  "drone3d": {
+   "SPF as in paper": {
+    "rmse_median": null,
+    "rmse_mean_success": null,
+    "fail_rate": 1.0,
+    "conv_median_s": null,
+    "resample_frac": 0.0,
+    "wall_ms": 6.026597369611157,
+    "spikes_per_step": 99.76316666666666
+   },
+   "SPF, no resampling": {
+    "rmse_median": null,
+    "rmse_mean_success": null,
+    "fail_rate": 1.0,
+    "conv_median_s": null,
+    "resample_frac": 0.0,
+    "wall_ms": 6.053705702555513,
+    "spikes_per_step": 99.76316666666666
+   },
+   "SPF, no recovery": {
+    "rmse_median": 0.06357660049029278,
+    "rmse_mean_success": 0.06415297056511617,
+    "fail_rate": 0.03333333333333333,
+    "conv_median_s": 0.2,
+    "resample_frac": 0.9164999999999999,
+    "wall_ms": 12.726448541555632,
+    "spikes_per_step": 1918.8258333333333
+   },
+   "SPF proposed": {
+    "rmse_median": 0.06315424293573357,
+    "rmse_mean_success": 0.06355983987166638,
+    "fail_rate": 0.0,
+    "conv_median_s": 0.2,
+    "resample_frac": 0.9395555555555555,
+    "wall_ms": 14.026849892833324,
+    "spikes_per_step": 1945.499333333333
+   },
+   "Standard PF (Gaussian)": {
+    "rmse_median": 0.25813136013073745,
+    "rmse_mean_success": 0.31470722737138634,
+    "fail_rate": 0.8666666666666667,
+    "conv_median_s": 14.0,
+    "resample_frac": 1.0,
+    "wall_ms": 12.749698428388808,
+    "spikes_per_step": 0.0
+   },
+   "Standard PF (robust)": {
+    "rmse_median": 0.06562953612033925,
+    "rmse_mean_success": 0.06577029929902116,
+    "fail_rate": 0.43333333333333335,
+    "conv_median_s": 0.6000000000000001,
+    "resample_frac": 1.0,
+    "wall_ms": 15.096072752500227,
+    "spikes_per_step": 0.0
+   },
+   "Tuned PF": {
+    "rmse_median": 0.06560262355316482,
+    "rmse_mean_success": 0.06635343926654343,
+    "fail_rate": 0.0,
+    "conv_median_s": 0.30000000000000004,
+    "resample_frac": 0.9433888888888886,
+    "wall_ms": 15.774850453277747,
+    "spikes_per_step": 0.0
+   }
+  }
+ },
+ "sweep_particles": {
+  "N": [
+   100,
+   300,
+   1000,
+   3000,
+   10000
+  ],
+  "results": {
+   "robot2d": {
+    "SPF proposed (latency-STDP + spiking resampling)": [
+     {
+      "rmse_median": 0.02641038728507491,
+      "rmse_mean_success": 0.02743711298692573,
+      "fail_rate": 0.5,
+      "conv_median_s": 14.0,
+      "resample_frac": 0.7705555555555555,
+      "wall_ms": 1.7915770004166929,
+      "spikes_per_step": 185.03569444444443
+     },
+     {
+      "rmse_median": 0.024842362792396135,
+      "rmse_mean_success": 0.025225065009497658,
+      "fail_rate": 0.25,
+      "conv_median_s": 22.5,
+      "resample_frac": 0.8211111111111111,
+      "wall_ms": 3.2861836869445447,
+      "spikes_per_step": 550.8747222222222
+     },
+     {
+      "rmse_median": 0.02268497219206387,
+      "rmse_mean_success": 0.02308016956671018,
+      "fail_rate": 0.16666666666666666,
+      "conv_median_s": 3.45,
+      "resample_frac": 0.866111111111111,
+      "wall_ms": 8.059853561805586,
+      "spikes_per_step": 1867.7987500000002
+     },
+     {
+      "rmse_median": 0.023463791876993007,
+      "rmse_mean_success": 0.023319438231750922,
+      "fail_rate": 0.08333333333333333,
+      "conv_median_s": 0.30000000000000004,
+      "resample_frac": 0.87875,
+      "wall_ms": 22.81971167902779,
+      "spikes_per_step": 5629.350555555556
+     },
+     {
+      "rmse_median": 0.022205173769760077,
+      "rmse_mean_success": 0.022346037629770558,
+      "fail_rate": 0.0,
+      "conv_median_s": 0.2,
+      "resample_frac": 0.9093055555555556,
+      "wall_ms": 76.59078990624998,
+      "spikes_per_step": 19090.62333333333
+     }
+    ],
+    "Standard PF (Gaussian)": [
+     {
+      "rmse_median": null,
+      "rmse_mean_success": null,
+      "fail_rate": 1.0,
+      "conv_median_s": null,
+      "resample_frac": 1.0,
+      "wall_ms": 1.3022021477776649,
+      "spikes_per_step": 0.0
+     },
+     {
+      "rmse_median": null,
+      "rmse_mean_success": null,
+      "fail_rate": 1.0,
+      "conv_median_s": null,
+      "resample_frac": 1.0,
+      "wall_ms": 2.643195061805493,
+      "spikes_per_step": 0.0
+     },
+     {
+      "rmse_median": 0.06555376406875876,
+      "rmse_mean_success": 0.06555376406875876,
+      "fail_rate": 0.8333333333333334,
+      "conv_median_s": 12.0,
+      "resample_frac": 1.0,
+      "wall_ms": 6.5576341904166355,
+      "spikes_per_step": 0.0
+     },
+     {
+      "rmse_median": 0.07343589584998597,
+      "rmse_mean_success": 0.07414404819255324,
+      "fail_rate": 0.6666666666666666,
+      "conv_median_s": 0.25,
+      "resample_frac": 1.0,
+      "wall_ms": 20.46562739388883,
+      "spikes_per_step": 0.0
+     },
+     {
+      "rmse_median": 0.07251926842809714,
+      "rmse_mean_success": 0.07251012975693372,
+      "fail_rate": 0.3333333333333333,
+      "conv_median_s": 0.1,
+      "resample_frac": 1.0,
+      "wall_ms": 74.68229064499998,
+      "spikes_per_step": 0.0
+     }
+    ],
+    "Tuned PF (robust + ESS resampling + roughening + recovery)": [
+     {
+      "rmse_median": 0.026647192711527573,
+      "rmse_mean_success": 0.026245852536042287,
+      "fail_rate": 0.6666666666666666,
+      "conv_median_s": 30.8,
+      "resample_frac": 0.7283333333333334,
+      "wall_ms": 1.8021595226388365,
+      "spikes_per_step": 0.0
+     },
+     {
+      "rmse_median": 0.023674613638613527,
+      "rmse_mean_success": 0.024108229765830467,
+      "fail_rate": 0.3333333333333333,
+      "conv_median_s": 4.15,
+      "resample_frac": 0.8383333333333333,
+      "wall_ms": 3.231827925833386,
+      "spikes_per_step": 0.0
+     },
+     {
+      "rmse_median": 0.023151056745378266,
+      "rmse_mean_success": 0.023342517549692986,
+      "fail_rate": 0.16666666666666666,
+      "conv_median_s": 0.5,
+      "resample_frac": 0.8665277777777778,
+      "wall_ms": 8.073907437083296,
+      "spikes_per_step": 0.0
+     },
+     {
+      "rmse_median": 0.023244525736424392,
+      "rmse_mean_success": 0.02361666742404496,
+      "fail_rate": 0.0,
+      "conv_median_s": 4.6000000000000005,
+      "resample_frac": 0.9005555555555556,
+      "wall_ms": 23.224422711388872,
+      "spikes_per_step": 0.0
+     },
+     {
+      "rmse_median": 0.022502650337056757,
+      "rmse_mean_success": 0.023138358539870483,
+      "fail_rate": 0.0,
+      "conv_median_s": 0.15000000000000002,
+      "resample_frac": 0.9072222222222223,
+      "wall_ms": 79.40587266777773,
+      "spikes_per_step": 0.0
+     }
+    ]
+   },
+   "drone3d": {
+    "SPF proposed (latency-STDP + spiking resampling)": [
+     {
+      "rmse_median": 0.0766717646151124,
+      "rmse_mean_success": 0.07690318281745524,
+      "fail_rate": 0.0,
+      "conv_median_s": 5.950000000000001,
+      "resample_frac": 0.9063888888888889,
+      "wall_ms": 1.8982451183332694,
+      "spikes_per_step": 198.82111111111112
+     },
+     {
+      "rmse_median": 0.06591053597597885,
+      "rmse_mean_success": 0.06603980584161218,
+      "fail_rate": 0.0,
+      "conv_median_s": 2.05,
+      "resample_frac": 0.9391666666666668,
+      "wall_ms": 3.265484350138763,
+      "spikes_per_step": 590.1919444444445
+     },
+     {
+      "rmse_median": 0.061853935555953504,
+      "rmse_mean_success": 0.06283353279279298,
+      "fail_rate": 0.0,
+      "conv_median_s": 0.25,
+      "resample_frac": 0.9376388888888888,
+      "wall_ms": 8.512952421527618,
+      "spikes_per_step": 1942.0791666666667
+     },
+     {
+      "rmse_median": 0.061830724715263685,
+      "rmse_mean_success": 0.062447349386902294,
+      "fail_rate": 0.0,
+      "conv_median_s": 0.30000000000000004,
+      "resample_frac": 0.9440277777777778,
+      "wall_ms": 22.855739908194437,
+      "spikes_per_step": 5837.865000000001
+     },
+     {
+      "rmse_median": 0.06011136537675772,
+      "rmse_mean_success": 0.06060531537369004,
+      "fail_rate": 0.0,
+      "conv_median_s": 0.2,
+      "resample_frac": 0.9402777777777778,
+      "wall_ms": 78.18443119555575,
+      "spikes_per_step": 19402.280416666665
+     }
+    ],
+    "Standard PF (Gaussian)": [
+     {
+      "rmse_median": null,
+      "rmse_mean_success": null,
+      "fail_rate": 1.0,
+      "conv_median_s": null,
+      "resample_frac": 1.0,
+      "wall_ms": 1.1157709636111375,
+      "spikes_per_step": 0.0
+     },
+     {
+      "rmse_median": null,
+      "rmse_mean_success": null,
+      "fail_rate": 1.0,
+      "conv_median_s": null,
+      "resample_frac": 1.0,
+      "wall_ms": 2.240051511805569,
+      "spikes_per_step": 0.0
+     },
+     {
+      "rmse_median": 0.25813136013073745,
+      "rmse_mean_success": 0.25813136013073745,
+      "fail_rate": 0.8333333333333334,
+      "conv_median_s": 11.5,
+      "resample_frac": 1.0,
+      "wall_ms": 7.350516493750155,
+      "spikes_per_step": 0.0
+     },
+     {
+      "rmse_median": 2.7154691699573625,
+      "rmse_mean_success": 2.7154691699573625,
+      "fail_rate": 0.8333333333333334,
+      "conv_median_s": 20.05,
+      "resample_frac": 1.0,
+      "wall_ms": 20.0135467675001,
+      "spikes_per_step": 0.0
+     },
+     {
+      "rmse_median": 0.3122792927549048,
+      "rmse_mean_success": 0.6794379841918755,
+      "fail_rate": 0.75,
+      "conv_median_s": 14.4,
+      "resample_frac": 1.0,
+      "wall_ms": 77.33283886347233,
+      "spikes_per_step": 0.0
+     }
+    ],
+    "Tuned PF (robust + ESS resampling + roughening + recovery)": [
+     {
+      "rmse_median": 0.07844958843313565,
+      "rmse_mean_success": 0.07874566573011944,
+      "fail_rate": 0.0,
+      "conv_median_s": 5.800000000000001,
+      "resample_frac": 0.9097222222222222,
+      "wall_ms": 1.8321661155555882,
+      "spikes_per_step": 0.0
+     },
+     {
+      "rmse_median": 0.07030160419009915,
+      "rmse_mean_success": 0.072056413594638,
+      "fail_rate": 0.0,
+      "conv_median_s": 5.0,
+      "resample_frac": 0.9273611111111112,
+      "wall_ms": 3.3780982347220996,
+      "spikes_per_step": 0.0
+     },
+     {
+      "rmse_median": 0.06500080455795164,
+      "rmse_mean_success": 0.06546206356856409,
+      "fail_rate": 0.0,
+      "conv_median_s": 0.30000000000000004,
+      "resample_frac": 0.9438888888888889,
+      "wall_ms": 8.30180363027782,
+      "spikes_per_step": 0.0
+     },
+     {
+      "rmse_median": 0.06258533391266698,
+      "rmse_mean_success": 0.06312783827364746,
+      "fail_rate": 0.0,
+      "conv_median_s": 0.25,
+      "resample_frac": 0.9431944444444443,
+      "wall_ms": 23.88955013611103,
+      "spikes_per_step": 0.0
+     },
+     {
+      "rmse_median": 0.06151571114192336,
+      "rmse_mean_success": 0.06232371205289294,
+      "fail_rate": 0.0,
+      "conv_median_s": 0.15000000000000002,
+      "resample_frac": 0.9387500000000001,
+      "wall_ms": 80.91247784972211,
+      "spikes_per_step": 0.0
+     }
+    ]
+   }
+  }
+ },
+ "sweep_outliers": {
+  "p_short": [
+   0.0,
+   0.1,
+   0.2,
+   0.3
+  ],
+  "results": {
+   "SPF proposed (latency-STDP + spiking resampling)": [
+    {
+     "rmse_median": 0.057119022775490275,
+     "rmse_mean_success": 0.05807599531518179,
+     "fail_rate": 0.0,
+     "conv_median_s": 0.2,
+     "resample_frac": 0.981388888888889,
+     "wall_ms": 8.119777897639059,
+     "spikes_per_step": 1988.031805555556
+    },
+    {
+     "rmse_median": 0.0687025750082021,
+     "rmse_mean_success": 0.06897770862118467,
+     "fail_rate": 0.0,
+     "conv_median_s": 0.30000000000000004,
+     "resample_frac": 0.8816666666666667,
+     "wall_ms": 8.355072413611108,
+     "spikes_per_step": 1889.6055555555556
+    },
+    {
+     "rmse_median": 0.08376889439998936,
+     "rmse_mean_success": 0.08306939764044095,
+     "fail_rate": 0.0,
+     "conv_median_s": 0.5,
+     "resample_frac": 0.77375,
+     "wall_ms": 8.818930413472243,
+     "spikes_per_step": 1780.4620833333336
+    },
+    {
+     "rmse_median": 0.1064031374974766,
+     "rmse_mean_success": 0.10593746234122758,
+     "fail_rate": 0.0,
+     "conv_median_s": 0.9000000000000001,
+     "resample_frac": 0.7145833333333332,
+     "wall_ms": 13.747123608194507,
+     "spikes_per_step": 1715.4294444444447
+    }
+   ],
+   "Standard PF (Gaussian)": [
+    {
+     "rmse_median": 0.060938003980441115,
+     "rmse_mean_success": 0.061940435378379316,
+     "fail_rate": 0.25,
+     "conv_median_s": 0.30000000000000004,
+     "resample_frac": 1.0,
+     "wall_ms": 11.88035223430581,
+     "spikes_per_step": 0.0
+    },
+    {
+     "rmse_median": 1.0624545953699933,
+     "rmse_mean_success": 1.0624545953699933,
+     "fail_rate": 0.9166666666666666,
+     "conv_median_s": 35.4,
+     "resample_frac": 1.0,
+     "wall_ms": 9.776042911527977,
+     "spikes_per_step": 0.0
+    },
+    {
+     "rmse_median": null,
+     "rmse_mean_success": null,
+     "fail_rate": 1.0,
+     "conv_median_s": null,
+     "resample_frac": 1.0,
+     "wall_ms": 10.01550624805557,
+     "spikes_per_step": 0.0
+    },
+    {
+     "rmse_median": null,
+     "rmse_mean_success": null,
+     "fail_rate": 1.0,
+     "conv_median_s": null,
+     "resample_frac": 1.0,
+     "wall_ms": 9.602011509722262,
+     "spikes_per_step": 0.0
+    }
+   ],
+   "Tuned PF (robust + ESS resampling + roughening + recovery)": [
+    {
+     "rmse_median": 0.05818181491488572,
+     "rmse_mean_success": 0.05765326350205698,
+     "fail_rate": 0.0,
+     "conv_median_s": 0.2,
+     "resample_frac": 0.9854166666666667,
+     "wall_ms": 13.340420238194433,
+     "spikes_per_step": 0.0
+    },
+    {
+     "rmse_median": 0.07035989384829716,
+     "rmse_mean_success": 0.07114995268009565,
+     "fail_rate": 0.0,
+     "conv_median_s": 0.2,
+     "resample_frac": 0.8819444444444443,
+     "wall_ms": 13.369101625416734,
+     "spikes_per_step": 0.0
+    },
+    {
+     "rmse_median": 0.08780205347737097,
+     "rmse_mean_success": 0.08696945346009538,
+     "fail_rate": 0.0,
+     "conv_median_s": 0.35000000000000003,
+     "resample_frac": 0.7869444444444444,
+     "wall_ms": 14.06616485055559,
+     "spikes_per_step": 0.0
+    },
+    {
+     "rmse_median": 0.11130016270717273,
+     "rmse_mean_success": 0.11091175188886164,
+     "fail_rate": 0.0,
+     "conv_median_s": 0.5,
+     "resample_frac": 0.72625,
+     "wall_ms": 14.599930247777655,
+     "spikes_per_step": 0.0
+    }
+   ]
+  }
+ },
+ "hardware": {
+  "dt_q": [
+   0.015625,
+   0.0625,
+   0.25,
+   1.0,
+   2.0,
+   4.0
+  ],
+  "jitter": [
+   0.0,
+   0.1,
+   0.5,
+   1.0,
+   2.0,
+   4.0
+  ],
+  "by_dt": [
+   {
+    "rmse_median": 0.06237662963712781,
+    "rmse_mean_success": 0.06403928556074102,
+    "fail_rate": 0.0,
+    "conv_median_s": 0.2,
+    "resample_frac": 0.9436111111111111,
+    "wall_ms": 13.405974860138864,
+    "spikes_per_step": 1950.3943055555555
+   },
+   {
+    "rmse_median": 0.06316561672224744,
+    "rmse_mean_success": 0.06510923381087817,
+    "fail_rate": 0.0,
+    "conv_median_s": 0.2,
+    "resample_frac": 0.944861111111111,
+    "wall_ms": 12.934839178610988,
+    "spikes_per_step": 1951.6472222222226
+   },
+   {
+    "rmse_median": 0.06336703493944729,
+    "rmse_mean_success": 0.06450408937207017,
+    "fail_rate": 0.0,
+    "conv_median_s": 0.2,
+    "resample_frac": 0.9462499999999999,
+    "wall_ms": 13.206503973194309,
+    "spikes_per_step": 1954.0904166666667
+   },
+   {
+    "rmse_median": 0.06390007315954094,
+    "rmse_mean_success": 0.0638779392244626,
+    "fail_rate": 0.0,
+    "conv_median_s": 0.30000000000000004,
+    "resample_frac": 0.9513888888888888,
+    "wall_ms": 13.215701030833252,
+    "spikes_per_step": 1958.4470833333335
+   },
+   {
+    "rmse_median": 0.06285664218743009,
+    "rmse_mean_success": 0.06416839418536961,
+    "fail_rate": 0.0,
+    "conv_median_s": 0.25,
+    "resample_frac": 0.9502777777777779,
+    "wall_ms": 13.094323071250075,
+    "spikes_per_step": 1957.589027777778
+   },
+   {
+    "rmse_median": 0.06511395230368988,
+    "rmse_mean_success": 0.06537994785767097,
+    "fail_rate": 0.0,
+    "conv_median_s": 0.4,
+    "resample_frac": 0.9552777777777779,
+    "wall_ms": 13.037080458055547,
+    "spikes_per_step": 1962.4851388888892
+   }
+  ],
+  "by_jitter": [
+   {
+    "rmse_median": 0.06337984762971746,
+    "rmse_mean_success": 0.06428945948015055,
+    "fail_rate": 0.0,
+    "conv_median_s": 0.35000000000000003,
+    "resample_frac": 0.9391666666666666,
+    "wall_ms": 13.225354232083518,
+    "spikes_per_step": 1945.5923611111111
+   },
+   {
+    "rmse_median": 0.0629149289961041,
+    "rmse_mean_success": 0.06411491019163694,
+    "fail_rate": 0.0,
+    "conv_median_s": 0.25,
+    "resample_frac": 0.9452777777777777,
+    "wall_ms": 13.143294900555452,
+    "spikes_per_step": 1953.3377777777775
+   },
+   {
+    "rmse_median": 0.06243290859960869,
+    "rmse_mean_success": 0.06491066265261647,
+    "fail_rate": 0.0,
+    "conv_median_s": 0.25,
+    "resample_frac": 0.9656944444444444,
+    "wall_ms": 12.909745127777668,
+    "spikes_per_step": 1973.6690277777777
+   },
+   {
+    "rmse_median": 0.0638590193888753,
+    "rmse_mean_success": 0.06382230203055415,
+    "fail_rate": 0.0,
+    "conv_median_s": 0.25,
+    "resample_frac": 0.9806944444444444,
+    "wall_ms": 13.275073008472303,
+    "spikes_per_step": 1987.4802777777777
+   },
+   {
+    "rmse_median": 0.06883876384844094,
+    "rmse_mean_success": 0.06974135717069371,
+    "fail_rate": 0.0,
+    "conv_median_s": 0.5,
+    "resample_frac": 0.9968055555555555,
+    "wall_ms": 13.132162185277709,
+    "spikes_per_step": 2003.3383333333334
+   },
+   {
+    "rmse_median": 0.07563005979178763,
+    "rmse_mean_success": 0.07629752975088791,
+    "fail_rate": 0.0,
+    "conv_median_s": 2.0500000000000003,
+    "resample_frac": 0.9997222222222222,
+    "wall_ms": 13.560271922083238,
+    "spikes_per_step": 2004.286388888889
+   }
+  ],
+  "tuned_pf_reference": {
+   "rmse_median": 0.06500080455795164,
+   "rmse_mean_success": 0.06546206356856409,
+   "fail_rate": 0.0,
+   "conv_median_s": 0.30000000000000004,
+   "resample_frac": 0.9438888888888889,
+   "wall_ms": 13.195558446111276,
+   "spikes_per_step": 0.0
+  }
+ }
+}
