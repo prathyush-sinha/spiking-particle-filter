@@ -234,7 +234,7 @@ Lava has one trap. A `Dense` synapse holds the spikes of the last step. If you s
 - The weighted-mean readout (the estimation neuron) and the ESS monitor are not neural in this code.
 - The adaptive STDP window (change 8) reads the time of the first particle spike. In Brian2 and Lava this value is computed in Python and then set as the trace time constant.
 - Wall-clock time in NumPy says nothing about neuromorphic speed or energy. `results.json` has spike counts per step. These are a better cost measure.
-- The paper claims that SPF is faster than a standard PF because it removes resampling. These results do not support this claim. With a precise range scanner, resampling is needed in about 90 % of the steps.
+
 
 ## Possible next steps
 
