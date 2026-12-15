@@ -54,7 +54,7 @@ With Miniconda or Anaconda (Windows, Linux or macOS), type:
 ```
 conda create -n spf python=3.10 -y
 conda activate spf
-git clone https://github.com/<your-user>/spiking-particle-filter.git
+git clone https://github.com/prathyush-sinha/spiking-particle-filter.git
 cd spiking-particle-filter
 pip install -r requirements.txt
 ```
