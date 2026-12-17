@@ -9,16 +9,18 @@ Spiking particle filter, one time step ("epoch") = predict + measure + (resample
    leak and from noisy input currents.
 
 2. Measure (latency coding + multiplicative STDP).
-   For every beacon k, a distance neuron holds the predicted range ||p_i - b_k||
+   For every beam k of the range scanner, a distance neuron holds the predicted
+   range r_k(x_i): the ray cast from particle i to the first wall in the map
    (the paper's N_m^k membrane). An error neuron compares it with the sensor
-   spike train. Each particle neuron then fires ONE spike with latency
+   spike train. A particle inside a wall is inhibited by the map and never fires. Each particle neuron then fires ONE spike with latency
        t_i = tau * sum_k min(e_ik^2 / (2 sigma^2), c_clip) + jitter
    i.e. good particles fire early. The latency is quantized to the simulator
    time step dt_q. Then a multiplicative STDP rule with the sensor reference
    spike at t = 0 sets
        w_i <- w_i * exp(-t_i / tau)          (= w_i * likelihood_i)
    and divisive lateral inhibition normalizes the weights. This IS Bayes' rule.
-   Per-beacon clipping makes the update robust to NLOS outliers.
+   Per-beam clipping (c_clip = 4.5 = 3 sigma) makes the update robust to short
+   (clutter) readings.
 
 3. Resample only when needed (spiking systematic resampling).
    An ESS monitor checks N_eff = 1 / sum w_i^2. If N_eff < N * ess_frac,
@@ -28,10 +30,16 @@ Spiking particle filter, one time step ("epoch") = predict + measure + (resample
    resampling. The copies get small noise (roughening) to avoid impoverishment.
 
 4. Recover when lost (surprise neuron).
-   If even the earliest particle spike is late (best per-beacon cost > 2, i.e.
+   If even the earliest particle spike is late (best per-beam cost > 2, i.e.
    no particle explains the readings), a surprise neuron fires. It re-seeds the
    10 % weakest particle neurons from the prior (the global spike generator).
    Without this, clipping makes a lost filter blind: all weights stay equal.
+
+5. Adaptive STDP window (annealing).
+   If the best particle fits poorly, the STDP time constant gets wider:
+   w_i <- w_i * exp(-beta * t_i / tau), beta = min(1, 0.5 k / best cost).
+   So one lucky wrong particle cannot take over during global localisation.
+   When a particle fits well, beta = 1 and the update is exact Bayes again.
 
 The paper-literal variant (``update='paper_additive'``, ``resample='none'``)
 uses the additive pair-based STDP of Algorithm 1 (line 10) with the output
@@ -135,6 +143,8 @@ class SpikingPF:
             # Output neuron fires once y input spikes have arrived (paper III-A).
             y = max(1, int(self.y_frac * self.n))
             t_post = np.partition(t, y - 1)[y - 1]
+            if not np.isfinite(t_post):                       # fewer than y spikes: no post spike, no update
+                return
             dt = t_post - t                                   # post - pre
             dw = np.where(dt >= 0, self.a_plus * np.exp(-dt / self.tau),
                           -self.a_minus * np.exp(dt / self.tau))

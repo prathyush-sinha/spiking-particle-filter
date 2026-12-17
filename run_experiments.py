@@ -1,7 +1,9 @@
 """Monte Carlo experiments for the spiking particle filter.
 
-Usage:  python run_experiments.py [--runs 30] [--quick] [--parts main,particles,outliers,hardware]
-Writes figures/*.png and results.json next to this file.
+Usage:  python run_experiments.py [--runs 30] [--quick] [--parts main,particles,outliers,hardware] [--out DIR]
+Writes figures/*.png and results.json next to this file (the published results).
+With --quick (6 runs) the output goes to quick_check/ instead, so the published
+results are not overwritten. --out DIR sets another output folder.
 """
 import argparse
 import json
@@ -336,11 +338,17 @@ def main():
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--parts", default="main,particles,outliers,hardware",
                     help="comma list of: main, particles, outliers, hardware")
+    ap.add_argument("--out", default=None,
+                    help="output folder for results.json and figures/ "
+                         "(default: this folder; with --quick: quick_check/)")
     a = ap.parse_args()
     runs = 6 if a.quick else a.runs
     parts = a.parts.split(",")
+    global FIG
+    out_dir = a.out or (os.path.join(HERE, "quick_check") if a.quick else HERE)
+    FIG = os.path.join(out_dir, "figures")
     os.makedirs(FIG, exist_ok=True)
-    path = os.path.join(HERE, "results.json")
+    path = os.path.join(out_dir, "results.json")
     out = json.load(open(path)) if os.path.exists(path) else {}
     with Pool(os.cpu_count()) as pool:
         if "main" in parts:
@@ -360,6 +368,7 @@ def main():
         json.dump(out, f, indent=1)
     if "main" in out:
         print(json.dumps(out["main"], indent=1))
+    print(f"Results: {path}")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,9 @@
 # Spiking particle filter in random walled maps (2D and 3D)
 
+[![tests](https://github.com/prathyush-sinha/spiking-particle-filter/actions/workflows/tests.yml/badge.svg)](https://github.com/prathyush-sinha/spiking-particle-filter/actions/workflows/tests.yml)
+![Python 3.10](https://img.shields.io/badge/python-3.10-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 A neuromorphic (spiking neural network) particle filter for robot localisation and tracking.
 It runs in plain Python, in [Brian2](https://briansimulator.org/) and in Intel's [Lava](https://lava-nc.org/) framework (Loihi 2 simulation).
 
@@ -23,7 +27,6 @@ This folder has a spiking particle filter (SPF) for realistic 2D and 3D localisa
 It starts from the project paper ("Neural Localization In Non-Linear Stochastic Environment").
 The paper tests only a 1D case with beacons. This version uses random 2D and 3D maps with rooms, walls, doors and obstacles.
 
-
 There are two kinds of simulation:
 
 1. **Localisation** (`localize.py`). The target does not move. The particles start everywhere in the map. Step by step they concentrate on the true position.
@@ -41,6 +44,7 @@ There are two kinds of simulation:
 | `brian2_spf.py` | The Brian2 version. The spiking phases run with real LIF neurons in Brian2. |
 | `lava_spf.py` | The Lava version. The spiking phases run as Lava processes (CPU simulation of Loihi 2). |
 | `run_compare.py` | Runs Brian2 or Lava next to the Python version on the same data. |
+| `tests/` | Fast unit and smoke tests (pytest). They run on GitHub Actions at each push. |
 | `requirements.txt` | The Python packages. |
 | `results*.json` | All numbers from the last runs. |
 | `figures/` | All plots and animations. |
@@ -48,6 +52,7 @@ There are two kinds of simulation:
 ## How to run
 
 All three versions can use one environment with **Python 3.10**. Lava needs exactly Python 3.10.
+The Python version and the tests also run on newer Python (checked on 3.13).
 SciPy is optional. Without it, `maps.py` uses a slower built-in distance transform with the same result.
 With Miniconda or Anaconda (Windows, Linux or macOS), type:
 
@@ -64,14 +69,32 @@ Then run what you need:
 | What | Command | Time (4 cores) |
 |---|---|---|
 | Localisation demo (pictures, GIFs, 20 maps) | `python localize.py` | about 3 min |
+| Unit and smoke tests | `pip install pytest` then `python -m pytest -q` | about 10 s |
 | Tracking, quick check | `python run_experiments.py --quick --parts main` | about 3 min |
 | Tracking, main table only | `python run_experiments.py --parts main` | about 15 min |
 | Tracking, everything | `python run_experiments.py` | about 60 min |
 | Brian2 vs Python | `python run_compare.py --backend brian2 --runs 6` | about 15 min |
 | Lava vs Python | `python run_compare.py --backend lava` | about 20 min |
 
+The quick check uses 6 runs instead of 30. It writes its results to `quick_check/`, so the published `results.json` and figures stay the same.
 The other parts of `run_experiments.py` are `particles`, `outliers` and `hardware` (for example `--parts particles`).
 `run_compare.py` saves each finished run in `compare_runs/`. If you stop it, run the same command again. It continues where it stopped.
+
+## How the filter works
+
+Each particle is a small group of neurons. Their membrane potentials hold the particle state (position, heading or velocity).
+One time step has three phases. Two extra mechanisms make it work in large maps.
+
+1. **Predict.** The motion model moves the membrane potentials: x(t+1) = f(x(t), u(t)) + noise. The noise comes from a randomized leak and noisy input currents.
+2. **Measure (latency coding + multiplicative STDP).** For each scanner beam, a distance neuron holds the range that the particle expects (a ray cast in the map). An error neuron compares it with the measured range. Each particle neuron then fires one spike. Its latency is t_i = tau x cost_i, with cost_i = sum over beams of min(e^2 / (2 sigma^2), 4.5). Good particles fire early. A multiplicative STDP rule, with the sensor spike as reference, sets w_i = w_i x exp(-t_i / tau). This is the likelihood. Divisive lateral inhibition then normalizes the weights. So the update is Bayes' rule. The clip at 4.5 (3 sigma per beam) stops one bad reading from killing a good particle.
+3. **Resample, only when needed.** An ESS monitor checks N_eff = 1 / sum(w_i^2). If N_eff < N / 2, one integrate-and-fire neuron reads the weights in order and fires once per 1/N of weight. Each spike copies a particle. This is exactly systematic resampling. The copies get small noise (roughening).
+4. **Surprise neuron (recovery).** If even the first particle spike is late, no particle explains the scan. Then the surprise neuron fires, and 10 % of the weakest particles are re-seeded anywhere in the map.
+5. **Adaptive STDP window (annealing).** In a large map, the first scan can make one wrong particle the winner. So if the first spike is late, the STDP window gets wider: w_i = w_i x exp(-beta t_i / tau), with beta = 0.5 x (number of beams) / (cost of the best particle), at most 1. When a particle fits well, beta = 1 and the update is exact Bayes again.
+
+The map also inhibits particle neurons that are inside a wall. They never fire, so their weight becomes 0.
+The simulation includes spiking hardware limits: spike times are rounded to a time step, they have random jitter, and the weights are float32.
+
+The tests in `tests/` check the main claims: the resampling neuron gives the same indices as systematic resampling, and the STDP update equals Bayes' rule.
 
 ## The maps
 
@@ -110,7 +133,7 @@ The particles start uniform over the whole free space. Each step the target take
 
 - `figures/localize_2d_steps.png` and `figures/localize_2d.gif`: 2D, 10,000 particles. Dot size shows the synaptic weight.
 - `figures/localize_3d_steps.png` and `figures/localize_3d.gif`: 3D, 3,000 particles, top view and side view.
-- `figures/localize_convergence.png`: error vs scan number over 20 random maps.
+- `figures/localize_convergence.png`: error vs scan number over 20 random maps (below).
 
 In the example maps, the particles spread over many look-alike places after scan 1 and 2. By scan 3 to 5 they are concentrated in a cloud of a few centimetres at the true position.
 
@@ -121,6 +144,8 @@ Results over 20 random maps (localised = error < 0.3 m after 30 scans):
 | **SPF proposed** | **85 %** | **95 %** |
 | Standard PF (Gaussian) | 20 % | 75 % |
 | Tuned PF | 45 % | 65 % |
+
+![Localisation error vs scan number over 20 random maps](figures/localize_convergence.png)
 
 When the SPF localises, it needs a median of 3 scans to get within 30 cm.
 The 2D case is harder, because the heading is also unknown and 12 beams see little. The SPF needs about 10,000 particles there. With 3,000 particles it succeeded only in about 30 % of the maps in a test.
@@ -134,6 +159,16 @@ N = 1000 particles. 30 runs per case, each in a new random map. The filter does 
 - "Locked on" = the error stays below 0.5 m for 5 s.
 - "Failed" = the filter never locks on, or its mean error in the last 20 s is above 1 m.
 - RMSE = the position error after lock-on, median over the runs that did not fail.
+
+The filters in the tables:
+
+- **SPF as in paper**: additive STDP and no resampling, as in Algorithm 1 of the paper.
+- **SPF, no resampling**: latency coding + multiplicative STDP, but no resampling.
+- **SPF, no recovery**: the proposed SPF without the surprise neuron.
+- **SPF proposed**: all parts in "How the filter works".
+- **Standard PF (Gaussian)**: a textbook bootstrap particle filter in float64, with a Gaussian likelihood.
+- **Standard PF (robust)**: the same, with a Gaussian + uniform outlier likelihood.
+- **Tuned PF**: the robust standard PF with the same extras as the SPF (ESS resampling, roughening, recovery and annealing), in float64.
 
 **2D ground robot**
 
@@ -161,16 +196,20 @@ N = 1000 particles. 30 runs per case, each in a new random map. The filter does 
 
 The lock-on time is the median over the runs that did not fail. A filter that fails often can have a short lock-on time in its few good runs.
 
+![Median tracking error vs time for all filters, 2D and 3D](figures/error_vs_time.png)
+
 ### What the tracking results show
 
 1. **The paper method does not work.** The additive STDP rule does not apply Bayes' rule, and without resampling the weights collapse. Both variants fail in every run.
 2. **The proposed SPF works.** After lock-on it tracks with 2 cm error in 2D and 6 cm in 3D. The textbook particle filter (Gaussian) fails in 80 to 87 % of the runs, because short (clutter) readings kill its good particles.
 3. **The proposed SPF is as good as a tuned float64 particle filter.** The spiking limits cost nothing measurable.
 4. **Recovery matters in 2D.** Without the surprise neuron, 57 % of the 2D runs stay lost in a wrong room. With it, 13 % fail.
-5. **2D global localisation needs more particles.** With 1000 particles, 13 % of the 2D runs fail. With 3000 particles, 8 % fail. With 10,000 particles, none fail (`figures/sweep_particles.png`). The 3D drone never failed, even with 100 particles, because it knows its heading and has 10 beams in 3D.
+5. **2D global localisation needs more particles.** With 1000 particles, 13 % of the 2D runs fail. With 3000 particles, 8 % fail. With 10,000 particles, none fail (`figures/sweep_particles.png`, below). The 3D drone never failed, even with 100 particles, because it knows its heading and has 10 beams in 3D.
 6. **Resampling is still necessary.** A precise range scanner makes the weights collapse in almost every step (87 to 94 % of steps).
 7. **It is robust to clutter.** At 30 % short readings per beam, the SPF error in 3D is 0.11 m. The Gaussian PF fails in every run (`figures/sweep_outliers.png`).
 8. **It is robust to spiking hardware limits.** Spike-time steps up to 4 tau change the 3D RMSE by less than 5 %. Spike jitter of 1 tau changes it by about 1 %. Jitter of 4 tau makes it 20 % worse (`figures/hardware_sensitivity.png`).
+
+![Accuracy and failed runs vs number of particles](figures/sweep_particles.png)
 
 ### Figures
 
@@ -232,9 +271,8 @@ Lava has one trap. A `Dense` synapse holds the spikes of the last step. If you s
 - The Python version is a functional simulation. It computes the spike times with a formula. The Brian2 and Lava versions check that real neurons give the same result.
 - In all three versions, the predict phase (motion model) and the ray casting (the "distance neurons") are in NumPy. On neuromorphic hardware, ray casting needs a neural circuit or a lookup table.
 - The weighted-mean readout (the estimation neuron) and the ESS monitor are not neural in this code.
-- The adaptive STDP window (change 8) reads the time of the first particle spike. In Brian2 and Lava this value is computed in Python and then set as the trace time constant.
+- The adaptive STDP window (see "How the filter works") reads the time of the first particle spike. In Brian2 and Lava this value is computed in Python and then set as the trace time constant.
 - Wall-clock time in NumPy says nothing about neuromorphic speed or energy. `results.json` has spike counts per step. These are a better cost measure.
-
 
 ## Possible next steps
 
@@ -242,6 +280,11 @@ Lava has one trap. A `Dense` synapse holds the spikes of the last step. If you s
 - Move the ray casting into neurons (for example a precomputed distance field stored in synapses).
 - Add a camera or a 360-beam lidar, and a "kidnapped robot" test (the target is moved without warning).
 
+## Author
+
+Pratyush Sinha ([@prathyush-sinha](https://github.com/prathyush-sinha)).
+Questions and comments are welcome as GitHub issues.
+
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [`LICENSE`](LICENSE).
